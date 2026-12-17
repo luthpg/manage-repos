@@ -52,6 +52,6 @@ module "github_repositories" {
   use_github_pages                = lookup(each.value, "use_github_pages", false)
   allowed_actions                 = lookup(each.value, "allowed_actions", null)
   required_status_checks_contexts = lookup(each.value, "required_status_checks_contexts", [])
-  topics          = lookup(each.value, "topics", [])
-  has_discussions = lookup(each.value, "has_discussions", false)
+  topics                          = lookup(each.value, "topics", [])
+  has_discussions                 = lookup(each.value, "has_discussions", false)
 }

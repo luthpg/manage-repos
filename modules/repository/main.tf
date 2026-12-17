@@ -16,6 +16,10 @@ resource "github_repository" "repo" {
   # --- プロジェクト機能の有効化 ---
   has_issues = true # Issue機能を有効化
   has_wiki   = true # Wiki機能を有効化
+  has_discussions = var.has_discussions
+
+  # microCMSで未設定のリポジトリの既存Topicsを消さないよう、空のときは null にする
+  topics = length(var.topics) > 0 ? var.topics : null
 
   # use_github_pages が true の場合は Pages URL を動的生成し、
   # それ以外は指定された homepage_url を使用する

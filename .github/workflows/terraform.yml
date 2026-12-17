@@ -98,6 +98,25 @@ jobs:
                       # Terraform 側の main.tf が期待するキー名にマッピング
                       item['required_status_checks_contexts'] = checks
 
+              if 'has_discussions' in content and content['has_discussions'] is not None:
+                  item['has_discussions'] = bool(content['has_discussions'])
+
+              raw_topics = content.get('topics')
+              if raw_topics:
+                  topics = []
+                  if isinstance(raw_topics, list):
+                      for t in raw_topics:
+                          for part in str(t).split(','):
+                              if part.strip():
+                                  topics.append(part.strip().lower())
+                  elif isinstance(raw_topics, str):
+                      for line in raw_topics.splitlines():
+                          for part in line.split(','):
+                              if part.strip():
+                                  topics.append(part.strip().lower())
+                  if topics:
+                      item['topics'] = topics
+
               repos.append(item)
 
           if not repos:

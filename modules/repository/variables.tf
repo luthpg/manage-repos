@@ -17,6 +17,20 @@ variable "required_status_checks_contexts" {
   nullable    = false
 }
 
+variable "topics" {
+  type        = list(string)
+  description = "GitHubリポジトリに設定するTopics"
+  default     = []
+  nullable    = false
+}
+
+variable "has_discussions" {
+  type        = bool
+  description = "GitHub Discussionsを有効化するかどうか"
+  default     = false
+  nullable    = false
+}
+
 # Actionsの制限レベル ("all", "local_only", "selected")
 variable "allowed_actions" {
   type        = string

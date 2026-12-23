@@ -102,3 +102,19 @@ module "ciderjs_repositories" {
   topics                          = lookup(each.value, "topics", [])
   has_discussions                 = lookup(each.value, "has_discussions", false)
 }
+
+# luthpg -> ciderjs 移管済みリポジトリの旧State切り離し（実体は削除しない）
+# removed ブロックは for_each のインスタンスキーを直接指定できないため moved 経由で外す
+# ciderjs 側への移行適用完了後にこの2ブロックは削除可能
+moved {
+  from = module.github_repositories["dgs"]
+  to   = module.legacy_dgs
+}
+
+removed {
+  from = module.legacy_dgs
+
+  lifecycle {
+    destroy = false
+  }
+}

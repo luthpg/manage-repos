@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+      TF_VAR_ciderjs_github_token: ${{ secrets.GH_PAT_CIDERJS || secrets.GH_PAT }}
       TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
     steps:
       - name: Checkout Code
@@ -55,16 +56,36 @@ jobs:
               sys.stderr.write(f'Failed to fetch data from microCMS: {e}\n')
               sys.exit(1)
 
+          supported_owners = {'luthpg', 'ciderjs'}
           repos = []
           for content in data.get('contents', []):
               if content.get('enabled') is False:
                   continue
 
-              name = to_str(content.get('name') or content.get('repo_name'))
+              raw_name = to_str(content.get('name') or content.get('repo_name'))
+              if not raw_name:
+                  continue
+
+              owner = to_str(content.get('owner')).lower()
+              if '/' in raw_name:
+                  split_owner, name = raw_name.split('/', 1)
+                  name = name.strip()
+                  if not owner:
+                      owner = split_owner.strip().lower()
+              else:
+                  name = raw_name
+
               if not name:
                   continue
 
-              item = {'name': name}
+              if not owner:
+                  owner = 'luthpg'
+
+              if owner not in supported_owners:
+                  sys.stderr.write(f'Error: Unsupported owner {owner} for repository {name}. Supported: {sorted(supported_owners)}\n')
+                  sys.exit(1)
+
+              item = {'name': name, 'owner': owner}
 
               desc = to_str(content.get('description'))
               if desc:
